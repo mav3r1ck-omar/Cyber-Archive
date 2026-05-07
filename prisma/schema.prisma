@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String      @id @default(uuid())
+  studentId      String      @unique
+  email          String      @unique
+  fullName       String
+  passwordHash   String
+  role           Role        @default(MEMBER)
+  batchGradYear  Int
+  trustScore     Int         @default(0)
+  failedAttempts Int         @default(0)
+  lockedUntil    DateTime?
+  isBanned       Boolean     @default(false)
+  isSuspended    Boolean     @default(false)
+  publicKey      String?
+  privateKeyEnc  String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  answers        Answer[]
+  auditLogs      AuditLog[]
+  notices        Notice[]
+  promotionsRecv Promotion[] @relation("promoted")
+  promotionsMade Promotion[] @relation("promoter")
+  uploads        Resource[]
+  sessions       Session[]
+  threads        Thread[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  ipAddress String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Thread {
+  id         String   @id @default(uuid())
+  title      String
+  body       String
+  courseCode String
+  topic      String?
+  isClosed   Boolean  @default(false)
+  authorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  answers    Answer[]
+  author     User     @relation(fields: [authorId], references: [id])
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  body       String
+  isVerified Boolean  @default(false)
+  verifiedBy String?
+  threadId   String
+  authorId   String
+  createdAt  DateTime @default(now())
+  author     User     @relation(fields: [authorId], references: [id])
+  thread     Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+}
+
+model Notice {
+  id         String     @id @default(uuid())
+  title      String
+  body       String
+  category   NoticeType
+  signature  String
+  isVerified Boolean    @default(false)
+  isArchived Boolean    @default(false)
+  authorId   String
+  createdAt  DateTime   @default(now())
+  author     User       @relation(fields: [authorId], references: [id])
+}
+
+model Resource {
+  id             String         @id @default(uuid())
+  fileName       String
+  storagePath    String
+  semester       String
+  courseCode     String
+  assessmentType String
+  year           Int?
+  instructorName String?
+  fileSize       Int
+  mimeType       String
+  status         ResourceStatus @default(PENDING)
+  uploaderId     String
+  reviewedById   String?
+  reviewNote     String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  uploader       User           @relation(fields: [uploaderId], references: [id])
+}
+
+model Promotion {
+  id         String   @id @default(uuid())
+  promoterId String
+  promotedId String
+  oldRole    Role
+  newRole    Role
+  createdAt  DateTime @default(now())
+  promoted   User     @relation("promoted", fields: [promotedId], references: [id])
+  promoter   User     @relation("promoter", fields: [promoterId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String
+  ipAddress  String
+  action     String
+  resourceId String?
+  details    String?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+enum Role {
+  MEMBER
+  ELDER
+  ALUMNI
+  MODERATOR
+}
+
+enum NoticeType {
+  ACADEMIC
+  CAREER
+  URGENT
+}
+
+enum ResourceStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  QUARANTINED
+}
