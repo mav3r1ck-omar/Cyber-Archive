@@ -158,15 +158,3 @@ cyber-archive/
 
 ---
 
-## Deliverables Checklist (Assignment 3)
-
-- [x] Implementation based on UMLsec design (Assignment 2)
-- [x] Secure coding principles (validation, hashing, encryption, error handling)
-- [x] API security (session auth, RBAC, rate limiting, input validation, secure headers)
-- [x] Cloud security (env vars, no hardcoded secrets, IAM, secure storage)
-- [x] Clean folder structure
-- [x] Code quality (indentation, meaningful names, modular design, no hardcoded creds)
-- [x] File-level and function-level commenting (JSDoc with security annotations)
-- [x] README.md (this file)
-- [x] Security documentation (SECURITY.md)
-- [x] .env.example
